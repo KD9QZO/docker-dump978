@@ -10,7 +10,8 @@
 
 # Build final image
 # hadolint ignore=DL3008,SC2086,SC2039,SC2068,DL3006
-FROM ghcr.io/sdr-enthusiasts/docker-baseimage:dump978-full
+#FROM ghcr.io/sdr-enthusiasts/docker-baseimage:dump978-full
+FROM unforgiven512/sdre-baseimage:dump978-full
 
 ENV PROMETHEUSPORT=9273 \
     PROMETHEUSPATH="/metrics" \

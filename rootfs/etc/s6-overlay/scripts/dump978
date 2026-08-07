@@ -14,48 +14,56 @@ DUMP978_CMD+=("--json-port 0.0.0.0:30979")
 
 # Handle "--sdr"
 case "${DUMP978_DEVICE_TYPE:-rtlsdr}" in
-    rtlsdr)
-        DUMP978_CMD+=("--sdr driver=rtlsdr${DUMP978_RTLSDR_DEVICE:+,serial=${DUMP978_RTLSDR_DEVICE}}")
-        DUMP978_CMD+=("--format CS8")
-    ;;
-    stratuxv3)
-        DUMP978_CMD+=("--stratuxv3 ${DUMP978_STRATUXV3_DEVICE:-/dev/uatradio}")
-    ;;
-    *)
-        "${s6wrap[@]}" echo "ERROR: Unsupported DUMP978_DEVICE_TYPE!"
-        sleep 60
-        exit 78
-    ;;
+	rtlsdr)
+		DUMP978_CMD+=("--sdr driver=rtlsdr${DUMP978_RTLSDR_DEVICE:+,serial=${DUMP978_RTLSDR_DEVICE}}")
+		DUMP978_CMD+=("--format CS8")
+	;;
+	stratuxv3)
+		DUMP978_CMD+=("--stratuxv3 ${DUMP978_STRATUXV3_DEVICE:-/dev/uatradio}")
+	;;
+	hackrf)
+		DUMP978_CMD+=("--sdr driver=hackrf")
+		DUMP978_CMD+=("--format CS8")
+	;;
+	*)
+		"${s6wrap[@]}" echo "ERROR: Unsupported DUMP978_DEVICE_TYPE!"
+		sleep 60
+		exit 1
+	;;
 esac
 
 
-# Handle "--sdr-auto-gain"
-if [[ -n "$DUMP978_SDR_AGC" ]]; then
-    DUMP978_CMD+=("--sdr-auto-gain")
-fi
+if [[ "$DUMP978_DEVICE_TYPE" == "hackrf" ]]; then
+	DUMP978_CMD+=("--sdr-gain-vga ${DUMP978_HACKRF_GAIN_VGA} --sdr-gain-lna ${DUMP978_HACKRF_GAIN_LNA} --sdr-gain-amp ${DUMP978_HACKRF_GAIN_LNA}")
+else
+	# Handle "--sdr-auto-gain"
+	if [[ -n "$DUMP978_SDR_AGC" ]]; then
+		DUMP978_CMD+=("--sdr-auto-gain")
+	fi
 
-# Handle "--sdr-gain"
-READSB_SDR_GAIN="${DUMP978_SDR_GAIN:-${READSB_SDR_GAIN}}"
-if [[ -n "$READSB_SDR_GAIN" ]]; then
-    sleep 3 # let autogain do its inital thing
-    if [[ "${READSB_SDR_GAIN,,}" == "autogain" ]] && [[ -f /var/globe_history/autogain/gain ]]; then
-        read -r gain < /var/globe_history/autogain/gain
-        gain="${gain:-${DUMP978_AUTOGAIN_INITIAL_GAIN:-${READSB_AUTOGAIN_INITIAL_GAIN:-49.6}}}"
-        DUMP978_CMD+=("--sdr-gain $gain")
-    elif [[ -n "$READSB_SDR_GAIN" ]]; then
-        [[ "${READSB_SDR_GAIN,,}" == "autogain" ]] && gain="${DUMP978_AUTOGAIN_INITIAL_GAIN:-${READSB_AUTOGAIN_INITIAL_GAIN:-49.6}}" || gain="${READSB_SDR_GAIN}"
-        DUMP978_CMD+=("--sdr-gain $gain")
-    fi
+	# Handle "--sdr-gain"
+	READSB_SDR_GAIN="${DUMP978_SDR_GAIN:-${READSB_SDR_GAIN}}"
+	if [[ -n "$READSB_SDR_GAIN" ]]; then
+		sleep 3 # let autogain do its inital thing
+		if [[ "${READSB_SDR_GAIN,,}" == "autogain" ]] && [[ -f /var/globe_history/autogain/gain ]]; then
+			read -r gain < /var/globe_history/autogain/gain
+			gain="${gain:-${DUMP978_AUTOGAIN_INITIAL_GAIN:-${READSB_AUTOGAIN_INITIAL_GAIN:-49.6}}}"
+			DUMP978_CMD+=("--sdr-gain $gain")
+		elif [[ -n "$READSB_SDR_GAIN" ]]; then
+			[[ "${READSB_SDR_GAIN,,}" == "autogain" ]] && gain="${DUMP978_AUTOGAIN_INITIAL_GAIN:-${READSB_AUTOGAIN_INITIAL_GAIN:-49.6}}" || gain="${READSB_SDR_GAIN}"
+			DUMP978_CMD+=("--sdr-gain $gain")
+		fi
+	fi
 fi
 
 # Handle "--sdr-ppm"
 if [[ -n "$DUMP978_SDR_PPM" ]]; then
-    DUMP978_CMD+=("--sdr-ppm $DUMP978_SDR_PPM")
+	DUMP978_CMD+=("--sdr-ppm $DUMP978_SDR_PPM")
 fi
 
 # Handle "--json-stdout"
 if [[ -n "$DUMP978_JSON_STDOUT" ]]; then
-    DUMP978_CMD+=("--json-stdout")
+	DUMP978_CMD+=("--json-stdout")
 fi
 
 # do some stuff "just in case"
