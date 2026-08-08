@@ -34,7 +34,7 @@ esac
 
 
 if [[ "$DUMP978_DEVICE_TYPE" == "hackrf" ]]; then
-	DUMP978_CMD+=("--sdr-gain-vga ${DUMP978_HACKRF_GAIN_VGA} --sdr-gain-lna ${DUMP978_HACKRF_GAIN_LNA} --sdr-gain-amp ${DUMP978_HACKRF_GAIN_LNA}")
+	DUMP978_CMD+=("--sdr-gain-vga ${DUMP978_HACKRF_GAIN_VGA} --sdr-gain-lna ${DUMP978_HACKRF_GAIN_LNA} --sdr-gain-amp ${DUMP978_HACKRF_GAIN_AMP}")
 else
 	# Handle "--sdr-auto-gain"
 	if [[ -n "$DUMP978_SDR_AGC" ]]; then
